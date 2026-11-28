@@ -28,8 +28,8 @@ export const settingsSchema = z.object({
     .prefault({}),
   hours: z
     .object({
-      open: hhmm.default("11:30"),
-      close: hhmm.default("21:00"),
+      open: hhmm.default("10:30"),
+      close: hhmm.default("21:30"),
       closedWeekdays: z.array(z.number().int().min(0).max(6)).default([]), // 0 = Sunday
       closedDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).default([]),
     })
