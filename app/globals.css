@@ -148,3 +148,53 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee { animation: none !important; }
 }
+
+/* "Powered by Infiskies" navbar credit: per-letter colour wave, drawn infinity mark with a travelling comet */
+.ifx {
+  --ifx-a: var(--color-accent);
+  --ifx-b: var(--color-brand);
+  --ifx-c: var(--color-brand-700);
+  --ifx-base: var(--color-ink);
+}
+@keyframes ifx-wave {
+  0%, 60%, 100% { transform: translateY(0) scale(1); color: var(--ifx-base); text-shadow: none; }
+  15% { transform: translateY(-3px) scale(1.18); color: var(--ifx-a); text-shadow: 0 0 6px var(--ifx-a); }
+  30% { transform: translateY(1px) scale(1); color: var(--ifx-b); text-shadow: 0 0 4px var(--ifx-b); }
+  45% { transform: translateY(0); color: var(--ifx-c); }
+}
+.ifx-letter {
+  display: inline-block;
+  min-width: 0.62em;
+  text-align: center;
+  color: var(--ifx-base);
+  animation: ifx-wave 2.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+  will-change: transform;
+}
+.ifx:hover .ifx-letter { animation-duration: 1.1s; }
+@keyframes ifx-comet { to { stroke-dashoffset: -100; } }
+@keyframes ifx-breathe { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+.ifx-mark-fill { animation: ifx-breathe 2.6s ease-in-out infinite; }
+.ifx-mark-comet {
+  stroke: #ffffff;
+  stroke-dasharray: 14 86;
+  filter: drop-shadow(0 0 2px var(--color-accent)) drop-shadow(0 0 4px var(--color-accent));
+  animation: ifx-comet 2.2s linear infinite;
+}
+.ifx-mark { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ifx:hover .ifx-mark { transform: scale(1.15) rotate(-6deg); }
+.ifx:hover .ifx-mark-comet { animation-duration: 0.9s; }
+.ifx-underline {
+  position: absolute;
+  left: 0;
+  right: 0.3em;
+  bottom: -3px;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--ifx-a), var(--ifx-b), var(--ifx-c));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ifx:hover .ifx-underline { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) {
+  .ifx-letter, .ifx-mark-fill, .ifx-mark-comet { animation: none; }
+}
