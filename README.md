@@ -18,7 +18,7 @@ Website, online booking, pickup shop, admin panel and staff panel for Opal Spa &
 
 Admin-controlled settings: business details, opening hours, weekly off-days and holidays, guests per time slot, slot interval, how far ahead people can book, minimum notice, whether customers pick a therapist, which payment methods are on, and the cancellation fee (free window in hours, percentage or fixed amount). When admin cancels a booking, they choose the refund amount, so the fee can be waived.
 
-The demo services, prices and products are placeholders. Edit them in **Admin → Services & prices** and **Admin → Products**.
+Services and prices follow the salon's printed price board (applied once on deploy, so later edits in the admin panel are kept). The shop products and their prices are demo placeholders. Edit both in **Admin → Services & prices** and **Admin → Products**.
 
 ## Deploy (Vercel + Neon, both free plans)
 

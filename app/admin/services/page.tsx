@@ -14,7 +14,7 @@ export default async function AdminServices() {
     <div>
       <PageTitle
         title="Services & prices"
-        sub="The menu, booking page and home page update as soon as you save. The demo services and prices are placeholders, so edit them to match your real menu."
+        sub="The menu, booking page and home page update as soon as you save. Services and prices come from the salon price board. Full Body Waxing and Full Body D-Tan have no time on the board, so check their durations."
       />
       <ServicesManager cats={cats} services={services} />
     </div>

@@ -29,7 +29,7 @@ export function Hero({ rating, count, hours }: { rating: number; count: number; 
             </span>
           </motion.a>
           <motion.h1 {...up(0.12)} className="display mt-6 text-[2.9rem] sm:text-6xl lg:text-[4.7rem]">
-            Massage, skin &amp; hair care in <span className="mark">Arera&nbsp;Colony</span>
+            Massage, spa &amp; beauty care in <span className="mark">Arera&nbsp;Colony</span>
           </motion.h1>
           <motion.p {...up(0.2)} className="mt-6 max-w-lg text-lg leading-relaxed text-mute">
             Opal Spa &amp; Beauty Care Salon, Bhopal. Pick a treatment, choose a time that suits you, and pay online or at the salon.

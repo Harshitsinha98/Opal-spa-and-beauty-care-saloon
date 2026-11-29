@@ -10,7 +10,7 @@ import { Arrow } from "@/components/Arrow";
 
 export const metadata: Metadata = {
   title: "Services & prices",
-  description: "Massages, body rituals, facials, hair, nails and grooming at Opal Spa, Arera Colony, Bhopal. Durations and prices for every treatment.",
+  description: "Spa therapies, massages, body scrub, polishing and combo packages at Opal Spa, Arera Colony, Bhopal. Durations and prices for every treatment.",
   alternates: { canonical: "/services" },
 };
 

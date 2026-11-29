@@ -5,7 +5,7 @@ export const SITE = {
   short: "Opal",
   tagline: "Family spa & beauty care in Arera Colony, Bhopal",
   description:
-    "Opal is a family spa and beauty care salon in Arera Colony, Bhopal. Massages, body treatments, facials, hair and nail care in private, quiet rooms. Open every day, 11:30 am to 9 pm.",
+    "Opal is a family spa and beauty care salon in Arera Colony, Bhopal. Spa therapies, massages, body scrubs, polishing and combo packages in private rooms. Open every day.",
   city: "Bhopal",
   locality: "Arera Colony",
   region: "Madhya Pradesh",

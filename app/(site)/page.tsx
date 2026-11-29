@@ -37,7 +37,7 @@ export default async function HomePage() {
       image: serviceImage(x.image, c.slug, i),
     })),
   );
-  // Popular treatments first
+  // Featured treatments first
   services.sort((a, b) => Number(b.featured) - Number(a.featured));
 
   return (
@@ -52,7 +52,7 @@ export default async function HomePage() {
             eyebrow="Services"
             title={
               <>
-                Treatments for <em className="text-brand">body, skin &amp; hair</em>
+                Spa therapies &amp; <em className="text-brand">combo packages</em>
               </>
             }
             sub="Clear prices and durations. Tap any card to book it."
@@ -75,7 +75,7 @@ export default async function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/35 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-7 text-white">
               <p className="display text-3xl">Shree Tower, E-7 Arera Colony</p>
-              <p className="mt-2 max-w-sm text-white/75">Opposite Railway Housing Society. Massage rooms, a skin and hair station, and a lounge to wait in.</p>
+              <p className="mt-2 max-w-sm text-white/75">Opposite Railway Housing Society. Private massage rooms and a lounge to wait in.</p>
             </div>
           </Reveal>
           {QUOTES.map((q, i) => (

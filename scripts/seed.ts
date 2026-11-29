@@ -24,55 +24,34 @@ const db = drizzle(client, { schema });
 
 const slug = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-// Demo menu. Prices are placeholders the salon edits from Admin > Services.
-const MENU: { name: string; blurb: string; items: [string, number, number, string, boolean?, string?][] }[] = [
+// Menu copied from the salon's printed price board (photo supplied by the owner).
+// Items: [name, minutes, price in rupees, description].
+// The board gives no duration for Full Body Waxing and Full Body D-Tan. The 90 and 60 minutes below are
+// placeholders. Check them in Admin > Services & prices, because durations decide how the calendar is blocked.
+const MENU: { name: string; blurb: string; items: [string, number, number, string][] }[] = [
   {
-    name: "Massage",
-    blurb: "Full-body and focused work in a private room.",
+    name: "Spa Therapies",
+    blurb: "Complete sessions, as on the salon's price board.",
     items: [
-      ["Swedish Massage", 60, 1999, "Long, flowing strokes with warm oil. A good first massage if you're not sure what to choose.", true, "/media/room-buddha.webp"],
-      ["Deep Tissue Massage", 60, 2499, "Slower, firmer pressure for tight shoulders, back and legs. Tell your therapist where it hurts.", true, "/media/room-wine.webp"],
-      ["Balinese Massage", 75, 2799, "Stretching, palm pressure and acupressure points, finished with long oil strokes.", false, "/media/room-drapes.webp"],
-      ["Aromatherapy Massage", 60, 2299, "Light to medium pressure with an essential-oil blend you pick before the session.", true, "/media/room-rose.webp"],
-      ["Head, Neck & Shoulder", 30, 999, "Thirty minutes on the places that carry screen time and long drives.", false],
-      ["Foot Reflexology", 45, 1299, "Pressure-point work on the feet and lower legs, with a warm towel finish.", false],
+      ["Basic Therapy", 60, 1200, "Complete 60-minute session."],
+      ["Swedish Massage", 60, 1500, "Complete 60-minute session."],
+      ["Aroma Massage", 60, 1500, "Complete 60-minute session."],
+      ["Balinese Massage", 60, 1500, "Complete 60-minute session."],
+      ["Chocolate Gel Massage", 45, 2000, "Complete 45-minute session."],
+      ["Aloevera Massage", 45, 2000, "Complete 45-minute session."],
+      ["Deep Tissue / Ayurvedic Oil Therapy", 60, 2000, "Deep tissue or Ayurvedic oil therapy. Complete 60-minute session."],
+      ["Body Scrub (Aroma)", 30, 1200, "Aroma body scrub. 30 minutes."],
     ],
   },
   {
-    name: "Body Rituals",
-    blurb: "Scrubs and wraps to leave skin soft.",
+    name: "Combo Packages",
+    blurb: "Longer sessions that bring two treatments together.",
     items: [
-      ["Coffee Body Scrub", 45, 1799, "Ground coffee and coconut oil to buff away dry skin, followed by a warm rinse.", false],
-      ["Body Polishing", 60, 2499, "Exfoliation, a nourishing pack and moisturiser. Popular before weddings and events.", true, "/media/room-soft.webp"],
-      ["Potli Massage", 75, 2999, "Warm herbal pouches pressed along the back and limbs, followed by an oil massage.", false],
-    ],
-  },
-  {
-    name: "Skin",
-    blurb: "Facials and clean-ups for everyday skin.",
-    items: [
-      ["Classic Clean-up", 45, 799, "Cleanse, steam, gentle extraction and a calming mask.", false],
-      ["Hydrating Facial", 60, 1999, "For dull or dry skin. Layers of moisture, a massage and a sheet mask.", true, "/media/reception-mirror.webp"],
-      ["De-tan Treatment", 30, 699, "Face and neck pack to lift sun tan.", false],
-    ],
-  },
-  {
-    name: "Hair",
-    blurb: "Cuts, care and styling.",
-    items: [
-      ["Haircut & Styling", 45, 599, "Consultation, wash, cut and blow-dry.", false],
-      ["Hair Spa", 60, 1299, "Scalp massage, steam and a deep-conditioning mask.", false],
-      ["Blow-dry", 30, 499, "Wash and blow-dry, straight or with volume.", false],
-    ],
-  },
-  {
-    name: "Hands, Feet & Grooming",
-    blurb: "The small things, done properly.",
-    items: [
-      ["Classic Manicure", 40, 599, "Shape, cuticle care, hand massage and polish.", false],
-      ["Spa Pedicure", 50, 799, "Soak, scrub, callus care, massage and polish.", false],
-      ["Eyebrow Threading", 10, 80, "Shape and clean-up.", false],
-      ["Full Arms Waxing", 30, 399, "Rica or regular wax.", false],
+      ["Spa & Facial", 90, 2000, "Spa session with a facial. 90 minutes."],
+      ["Spa & Scrub", 90, 2500, "Spa session with a body scrub. 90 minutes."],
+      ["Body Polishing", 120, 3000, "Full body polishing. 120 minutes."],
+      ["Full Body Waxing", 90, 3000, "Full body waxing."],
+      ["Full Body D-Tan", 60, 3000, "Full body de-tan treatment."],
     ],
   },
 ];
@@ -92,30 +71,45 @@ async function main() {
     console.log("settings: created defaults");
   }
 
-  const [{ n: catCount }] = await db.select({ n: dsql<number>`count(*)::int` }).from(schema.serviceCategory);
-  if (catCount === 0) {
-    let ci = 0;
-    for (const cat of MENU) {
-      const [c] = await db
-        .insert(schema.serviceCategory)
-        .values({ name: cat.name, slug: slug(cat.name), blurb: cat.blurb, sort: ci++ })
-        .returning();
-      let si = 0;
-      for (const [name, duration, price, description, featured, image] of cat.items) {
-        await db.insert(schema.service).values({
-          categoryId: c.id,
-          name,
-          slug: slug(name),
-          description,
-          durationMin: duration,
-          price: price * 100,
-          featured: Boolean(featured),
-          image: image ?? null,
-          sort: si++,
-        });
+  // One-time catalog update. It replaces whatever services exist (the earlier demo menu) with the price-board menu
+  // and sets opening hours to 10:30 am - 9:30 pm. A marker row stops it from ever running again, so edits made
+  // later in the admin panel are never overwritten. Past bookings keep their own copy of name and price.
+  const CATALOG_KEY = "catalog_price_board_v1";
+  const applied = await db.query.settings.findFirst({ where: eq(schema.settings.key, CATALOG_KEY) });
+  if (!applied) {
+    await db.transaction(async (tx) => {
+      await tx.delete(schema.service);
+      await tx.delete(schema.serviceCategory);
+      let ci = 0;
+      for (const cat of MENU) {
+        const [c] = await tx
+          .insert(schema.serviceCategory)
+          .values({ name: cat.name, slug: slug(cat.name), blurb: cat.blurb, sort: ci++ })
+          .returning();
+        let si = 0;
+        for (const [name, duration, price, description] of cat.items) {
+          await tx.insert(schema.service).values({
+            categoryId: c.id,
+            name,
+            slug: slug(name),
+            description,
+            durationMin: duration,
+            price: price * 100,
+            featured: false,
+            image: null,
+            sort: si++,
+          });
+        }
       }
-    }
-    console.log("services: inserted demo menu");
+      const main = await tx.query.settings.findFirst({ where: eq(schema.settings.key, "main") });
+      const cur = (main?.value ?? {}) as { hours?: Record<string, unknown> };
+      await tx
+        .update(schema.settings)
+        .set({ value: { ...cur, hours: { ...(cur.hours ?? {}), open: "10:30", close: "21:30" } }, updatedAt: new Date() })
+        .where(eq(schema.settings.key, "main"));
+      await tx.insert(schema.settings).values({ key: CATALOG_KEY, value: { appliedAt: new Date().toISOString() } });
+    });
+    console.log("services: price-board menu applied, hours set to 10:30-21:30");
   }
 
   const [{ n: prodCount }] = await db.select({ n: dsql<number>`count(*)::int` }).from(schema.product);

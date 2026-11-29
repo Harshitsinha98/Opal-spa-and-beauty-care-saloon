@@ -4,11 +4,8 @@ type Name = Exclude<keyof typeof media, "reception-walk">;
 
 /** Salon photos to fall back on per category when a service has no image of its own. */
 const BY_CATEGORY: Record<string, Name[]> = {
-  massage: ["room-buddha", "room-wine", "room-drapes", "room-rose", "room-soft"],
-  "body-rituals": ["room-soft", "room-rose", "room-drapes"],
-  skin: ["reception-mirror", "room-buddha"],
-  hair: ["reception-front", "reception-mirror"],
-  "hands-feet-grooming": ["lounge", "lounge-tall", "reception"],
+  "spa-therapies": ["room-buddha", "room-wine", "room-drapes", "room-rose", "room-soft", "room-buddha", "room-wine", "room-drapes"],
+  "combo-packages": ["room-rose", "room-soft", "room-drapes", "room-wine", "room-buddha"],
 };
 const ALL: Name[] = ["room-buddha", "lounge", "room-wine", "reception-mirror", "room-drapes", "fountain", "room-rose", "reception"];
 
